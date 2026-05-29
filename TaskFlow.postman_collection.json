@@ -1,0 +1,174 @@
+{
+  "info": {
+    "name": "TaskFlow API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3001/api" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register (new org)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Alice Admin\",\"email\":\"alice@example.com\",\"password\":\"password123\",\"organizationName\":\"Acme Corp\"}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["const d = pm.response.json().data;", "pm.collectionVariables.set('access_token', d.accessToken);", "pm.collectionVariables.set('refresh_token', d.refreshToken);"] } }],
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@acme.com\",\"password\":\"password123\"}" }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/refresh",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"refreshToken\":\"{{refresh_token}}\"}" }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/logout",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"refreshToken\":\"{{refresh_token}}\"}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List Tasks",
+          "request": {
+            "method": "GET", "url": { "raw": "{{base_url}}/tasks?page=1&limit=20", "host": ["{{base_url}}"], "path": ["tasks"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }] },
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "List Tasks (filtered)",
+          "request": {
+            "method": "GET", "url": { "raw": "{{base_url}}/tasks?status=TODO&priority=HIGH", "host": ["{{base_url}}"], "path": ["tasks"], "query": [{ "key": "status", "value": "TODO" }, { "key": "priority", "value": "HIGH" }] },
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/tasks",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Fix login bug\",\"description\":\"Users get 401 on valid credentials\",\"priority\":\"HIGH\",\"dueDate\":\"2027-01-15T00:00:00Z\"}" }
+          }
+        },
+        {
+          "name": "Get Task",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/tasks/:id",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PUT", "url": "{{base_url}}/tasks/:id",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Updated title\",\"priority\":\"MEDIUM\"}" }
+          }
+        },
+        {
+          "name": "Update Task Status",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/tasks/:id/status",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"IN_PROGRESS\"}" }
+          }
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE", "url": "{{base_url}}/tasks/:id",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "List Projects",
+          "request": { "method": "GET", "url": "{{base_url}}/projects", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        },
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/projects",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Q2 Sprint\",\"description\":\"Second quarter sprint\"}" }
+          }
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT", "url": "{{base_url}}/projects/:id",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Q2 Sprint (Updated)\"}" }
+          }
+        },
+        {
+          "name": "Delete Project",
+          "request": { "method": "DELETE", "url": "{{base_url}}/projects/:id", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": { "method": "GET", "url": "{{base_url}}/users", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        },
+        {
+          "name": "Update User Role (ADMIN)",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/users/:id/role",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"role\":\"MANAGER\"}" }
+          }
+        },
+        {
+          "name": "Delete User (ADMIN)",
+          "request": { "method": "DELETE", "url": "{{base_url}}/users/:id", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Get Analytics (ADMIN/MANAGER)",
+          "request": { "method": "GET", "url": "{{base_url}}/analytics", "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }] }
+        }
+      ]
+    }
+  ]
+}
